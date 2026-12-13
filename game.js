@@ -48,6 +48,10 @@ var myGameArea = {
 
     window.addEventListener("keydown", function (e) {
       myGameArea.keys[e.keyCode] = true;
+      // da se stranica ne pomice kad se stisnu strelice ili razmaknica
+      if (e.keyCode == 32 || e.keyCode == 37 || e.keyCode == 39) {
+        e.preventDefault();
+      }
       // razmaknica (32) pokrece igru
       if (e.keyCode == 32 && !igraPokrenuta) {
         novaIgra();
@@ -144,6 +148,13 @@ function updateGameArea() {
   }
   if (myGameArea.keys[39]) {
     palica.x += BRZINA_PALICE;
+  }
+  // palica ne smije izaci van canvasa
+  if (palica.x < 0) {
+    palica.x = 0;
+  }
+  if (palica.x + palica.width > myGameArea.canvas.width) {
+    palica.x = myGameArea.canvas.width - palica.width;
   }
 
   for (var i = 0; i < cigle.length; i++) {
