@@ -5,6 +5,7 @@ var BRZINA_PALICE = 6;
 
 // loptica je kvadrat
 var VELICINA_LOPTICE = 14;
+var POCETNA_BRZINA = 3;
 
 // cigle
 var REDOVI = 5;
@@ -33,7 +34,11 @@ var palica;
 var loptica;
 var cigle = [];
 
+// trenutna brzina loptice
+var brzina = POCETNA_BRZINA;
+
 var igraPokrenuta = false;
+var krajIgre = false;
 
 function startGame() {
   myGameArea.start();
@@ -72,6 +77,13 @@ function component(width, height, color, x, y) {
   this.color = color;
   this.x = x;
   this.y = y;
+  this.speed_x = 0;
+  this.speed_y = 0;
+
+  this.newPos = function () {
+    this.x += this.speed_x;
+    this.y += this.speed_y;
+  };
 
   this.update = function () {
     var ctx = myGameArea.context;
@@ -97,8 +109,18 @@ function novaIgra() {
   loptica = new component(VELICINA_LOPTICE, VELICINA_LOPTICE, "rgb(220, 220, 220)",
     (canvas.width - VELICINA_LOPTICE) / 2, palica.y - VELICINA_LOPTICE);
 
+  // na pocetku ide gore pod 45 stupnjeva, lijevo ili desno (slucajno)
+  brzina = POCETNA_BRZINA;
+  var smjer = 1;
+  if (Math.random() < 0.5) {
+    smjer = -1;
+  }
+  loptica.speed_x = smjer * brzina * Math.cos(Math.PI / 4);
+  loptica.speed_y = -brzina * Math.sin(Math.PI / 4);
+
   napraviCigle();
   igraPokrenuta = true;
+  krajIgre = false;
 }
 
 function napraviCigle() {
@@ -134,14 +156,7 @@ function pocetniEkran() {
   ctx.fillText("Press SPACE to begin", sredinaX, sredinaY + 10);
 }
 
-function updateGameArea() {
-  myGameArea.clear();
-
-  if (!igraPokrenuta) {
-    pocetniEkran();
-    return;
-  }
-
+function pomakniPalicu() {
   // strelice lijevo (37) i desno (39)
   if (myGameArea.keys[37]) {
     palica.x -= BRZINA_PALICE;
@@ -156,10 +171,61 @@ function updateGameArea() {
   if (palica.x + palica.width > myGameArea.canvas.width) {
     palica.x = myGameArea.canvas.width - palica.width;
   }
+}
+
+function pomakniLopticu() {
+  loptica.newPos();
+
+  // odbijanje od lijevog, desnog i gornjeg ruba
+  if (loptica.x <= 0) {
+    loptica.x = 0;
+    loptica.speed_x = -loptica.speed_x;
+  }
+  if (loptica.x + loptica.width >= myGameArea.canvas.width) {
+    loptica.x = myGameArea.canvas.width - loptica.width;
+    loptica.speed_x = -loptica.speed_x;
+  }
+  if (loptica.y <= 0) {
+    loptica.y = 0;
+    loptica.speed_y = -loptica.speed_y;
+  }
+
+  // loptica je pala ispod donjeg ruba
+  if (loptica.y > myGameArea.canvas.height) {
+    igraPokrenuta = false;
+    krajIgre = true;
+  }
+}
+
+function ispisiPoruku(tekst) {
+  var ctx = myGameArea.context;
+  ctx.font = "bold 40px " + FONT;
+  ctx.fillStyle = "yellow";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(tekst, myGameArea.canvas.width / 2, myGameArea.canvas.height / 2);
+}
+
+function updateGameArea() {
+  myGameArea.clear();
+
+  if (!igraPokrenuta && !krajIgre) {
+    pocetniEkran();
+    return;
+  }
+
+  if (igraPokrenuta) {
+    pomakniPalicu();
+    pomakniLopticu();
+  }
 
   for (var i = 0; i < cigle.length; i++) {
     cigle[i].update();
   }
   palica.update();
   loptica.update();
+
+  if (krajIgre) {
+    ispisiPoruku("GAME OVER");
+  }
 }
