@@ -85,6 +85,23 @@ function component(width, height, color, x, y) {
     this.y += this.speed_y;
   };
 
+  // provjera dodiruje li se ovaj objekt s drugim
+  this.crashWith = function (other) {
+    var myleft = this.x;
+    var myright = this.x + this.width;
+    var mytop = this.y;
+    var mybottom = this.y + this.height;
+    var otherleft = other.x;
+    var otherright = other.x + other.width;
+    var othertop = other.y;
+    var otherbottom = other.y + other.height;
+    var crash = true;
+    if (mybottom < othertop || mytop > otherbottom || myright < otherleft || myleft > otherright) {
+      crash = false;
+    }
+    return crash;
+  };
+
   this.update = function () {
     var ctx = myGameArea.context;
     ctx.fillStyle = this.color;
@@ -188,6 +205,24 @@ function pomakniLopticu() {
   if (loptica.y <= 0) {
     loptica.y = 0;
     loptica.speed_y = -loptica.speed_y;
+  }
+
+  // odbijanje od palice, samo ako loptica ide prema dolje
+  if (loptica.speed_y > 0 && loptica.crashWith(palica)) {
+    var sredinaLoptice = loptica.x + loptica.width / 2;
+    var sredinaPalice = palica.x + palica.width / 2;
+    // -1 = lijevi kraj palice, 0 = sredina, 1 = desni kraj
+    var pomak = (sredinaLoptice - sredinaPalice) / (palica.width / 2);
+    if (pomak > 1) {
+      pomak = 1;
+    }
+    if (pomak < -1) {
+      pomak = -1;
+    }
+    // sto dalje od sredine palice to vise ide u stranu
+    loptica.speed_x = pomak * brzina * 0.8;
+    // pitagora, da ukupna brzina ostane ista
+    loptica.speed_y = -Math.sqrt(brzina * brzina - loptica.speed_x * loptica.speed_x);
   }
 
   // loptica je pala ispod donjeg ruba
