@@ -41,6 +41,7 @@ var cigle = [];
 var brzina = POCETNA_BRZINA;
 
 var bodovi = 0;
+var najbolji = 0;
 
 var igraPokrenuta = false;
 var krajIgre = false;
@@ -48,6 +49,13 @@ var pobjeda = false;
 
 function startGame() {
   myGameArea.start();
+
+  // najbolji rezultat iz proslih igara
+  if (typeof (Storage) !== "undefined") {
+    if (localStorage.getItem("najbolji") != null) {
+      najbolji = parseInt(localStorage.getItem("najbolji"));
+    }
+  }
 }
 
 var myGameArea = {
@@ -275,6 +283,12 @@ function sudarSCiglama() {
       // cigla se mice iz polja i vise se ne crta
       cigle.splice(i, 1);
       bodovi++;
+      if (bodovi > najbolji) {
+        najbolji = bodovi;
+        if (typeof (Storage) !== "undefined") {
+          localStorage.setItem("najbolji", najbolji);
+        }
+      }
 
       // sve cigle su srusene
       if (cigle.length == 0) {
@@ -294,6 +308,9 @@ function ispisiBodove() {
   ctx.textBaseline = "top";
   ctx.textAlign = "left";
   ctx.fillText("Bodovi: " + bodovi, 20, 20);
+  // najbolji rezultat 100px od desnog ruba
+  ctx.textAlign = "right";
+  ctx.fillText("Najbolje: " + najbolji, myGameArea.canvas.width - 100, 20);
 }
 
 function ispisiPoruku(tekst) {
