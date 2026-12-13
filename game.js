@@ -5,8 +5,27 @@ var VISINA_PALICE = 16;
 // loptica je kvadrat
 var VELICINA_LOPTICE = 14;
 
+// cigle
+var REDOVI = 5;
+var STUPCI = 10;
+var SIRINA_CIGLE = 60;
+var VISINA_CIGLE = 20;
+var RAZMAK_X = 34;
+var RAZMAK_Y = 16;
+var CIGLE_OD_VRHA = 70;
+
+// boja za svaki red, od gore prema dolje
+var boje = [
+  "rgb(153, 51, 0)",
+  "rgb(255, 0, 0)",
+  "rgb(255, 153, 204)",
+  "rgb(0, 255, 0)",
+  "rgb(255, 255, 153)"
+];
+
 var palica;
 var loptica;
+var cigle = [];
 
 function startGame() {
   myGameArea.start();
@@ -18,6 +37,23 @@ function startGame() {
   // loptica stoji na sredini palice
   loptica = new component(VELICINA_LOPTICE, VELICINA_LOPTICE, "rgb(220, 220, 220)",
     (canvas.width - VELICINA_LOPTICE) / 2, palica.y - VELICINA_LOPTICE);
+
+  napraviCigle();
+}
+
+function napraviCigle() {
+  cigle = [];
+  // da sve cigle budu na sredini canvasa
+  var ukupnaSirina = STUPCI * SIRINA_CIGLE + (STUPCI - 1) * RAZMAK_X;
+  var lijevo = (myGameArea.canvas.width - ukupnaSirina) / 2;
+
+  for (var r = 0; r < REDOVI; r++) {
+    for (var s = 0; s < STUPCI; s++) {
+      var x = lijevo + s * (SIRINA_CIGLE + RAZMAK_X);
+      var y = CIGLE_OD_VRHA + r * (VISINA_CIGLE + RAZMAK_Y);
+      cigle.push(new component(SIRINA_CIGLE, VISINA_CIGLE, boje[r], x, y));
+    }
+  }
 }
 
 var myGameArea = {
@@ -47,6 +83,9 @@ function component(width, height, color, x, y) {
 
 function updateGameArea() {
   myGameArea.clear();
+  for (var i = 0; i < cigle.length; i++) {
+    cigle[i].update();
+  }
   palica.update();
   loptica.update();
 }
