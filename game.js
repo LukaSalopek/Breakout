@@ -23,6 +23,9 @@ var boje = [
   "rgb(255, 255, 153)"
 ];
 
+// debljina sjencanog ruba
+var RUB = 3;
+
 var palica;
 var loptica;
 var cigle = [];
@@ -78,6 +81,14 @@ function component(width, height, color, x, y) {
     var ctx = myGameArea.context;
     ctx.fillStyle = this.color;
     ctx.fillRect(this.x, this.y, this.width, this.height);
+
+    // 3D efekt - gore i lijevo svjetliji rub, dolje i desno tamniji
+    ctx.fillStyle = "rgba(255, 255, 255, 0.6)";
+    ctx.fillRect(this.x, this.y, this.width, RUB);
+    ctx.fillRect(this.x, this.y, RUB, this.height);
+    ctx.fillStyle = "rgba(0, 0, 0, 0.5)";
+    ctx.fillRect(this.x, this.y + this.height - RUB, this.width, RUB);
+    ctx.fillRect(this.x + this.width - RUB, this.y, RUB, this.height);
   };
 }
 
