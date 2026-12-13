@@ -37,6 +37,8 @@ var cigle = [];
 // trenutna brzina loptice
 var brzina = POCETNA_BRZINA;
 
+var bodovi = 0;
+
 var igraPokrenuta = false;
 var krajIgre = false;
 
@@ -136,6 +138,7 @@ function novaIgra() {
   loptica.speed_y = -brzina * Math.sin(Math.PI / 4);
 
   napraviCigle();
+  bodovi = 0;
   igraPokrenuta = true;
   krajIgre = false;
 }
@@ -232,6 +235,27 @@ function pomakniLopticu() {
   }
 }
 
+function sudarSCiglama() {
+  for (var i = 0; i < cigle.length; i++) {
+    if (loptica.crashWith(cigle[i])) {
+      loptica.speed_y = -loptica.speed_y;
+      // cigla se mice iz polja i vise se ne crta
+      cigle.splice(i, 1);
+      bodovi++;
+      break;
+    }
+  }
+}
+
+function ispisiBodove() {
+  var ctx = myGameArea.context;
+  ctx.font = "16px " + FONT;
+  ctx.fillStyle = "white";
+  ctx.textBaseline = "top";
+  ctx.textAlign = "left";
+  ctx.fillText("Bodovi: " + bodovi, 20, 20);
+}
+
 function ispisiPoruku(tekst) {
   var ctx = myGameArea.context;
   ctx.font = "bold 40px " + FONT;
@@ -252,6 +276,7 @@ function updateGameArea() {
   if (igraPokrenuta) {
     pomakniPalicu();
     pomakniLopticu();
+    sudarSCiglama();
   }
 
   for (var i = 0; i < cigle.length; i++) {
@@ -259,6 +284,7 @@ function updateGameArea() {
   }
   palica.update();
   loptica.update();
+  ispisiBodove();
 
   if (krajIgre) {
     ispisiPoruku("GAME OVER");
