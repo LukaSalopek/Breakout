@@ -44,6 +44,7 @@ var bodovi = 0;
 
 var igraPokrenuta = false;
 var krajIgre = false;
+var pobjeda = false;
 
 function startGame() {
   myGameArea.start();
@@ -144,6 +145,7 @@ function novaIgra() {
   bodovi = 0;
   igraPokrenuta = true;
   krajIgre = false;
+  pobjeda = false;
 }
 
 function napraviCigle() {
@@ -273,6 +275,13 @@ function sudarSCiglama() {
       // cigla se mice iz polja i vise se ne crta
       cigle.splice(i, 1);
       bodovi++;
+
+      // sve cigle su srusene
+      if (cigle.length == 0) {
+        igraPokrenuta = false;
+        krajIgre = true;
+        pobjeda = true;
+      }
       break;
     }
   }
@@ -318,6 +327,10 @@ function updateGameArea() {
   ispisiBodove();
 
   if (krajIgre) {
-    ispisiPoruku("GAME OVER");
+    if (pobjeda) {
+      ispisiPoruku("YOU WIN!");
+    } else {
+      ispisiPoruku("GAME OVER");
+    }
   }
 }
