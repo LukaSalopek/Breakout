@@ -26,37 +26,16 @@ var boje = [
 // debljina sjencanog ruba
 var RUB = 3;
 
+var FONT = "Verdana, Helvetica, sans-serif";
+
 var palica;
 var loptica;
 var cigle = [];
 
+var igraPokrenuta = false;
+
 function startGame() {
   myGameArea.start();
-
-  var canvas = myGameArea.canvas;
-  // palica na sredini, malo iznad dna
-  palica = new component(SIRINA_PALICE, VISINA_PALICE, "rgb(220, 220, 220)",
-    (canvas.width - SIRINA_PALICE) / 2, canvas.height - 40);
-  // loptica stoji na sredini palice
-  loptica = new component(VELICINA_LOPTICE, VELICINA_LOPTICE, "rgb(220, 220, 220)",
-    (canvas.width - VELICINA_LOPTICE) / 2, palica.y - VELICINA_LOPTICE);
-
-  napraviCigle();
-}
-
-function napraviCigle() {
-  cigle = [];
-  // da sve cigle budu na sredini canvasa
-  var ukupnaSirina = STUPCI * SIRINA_CIGLE + (STUPCI - 1) * RAZMAK_X;
-  var lijevo = (myGameArea.canvas.width - ukupnaSirina) / 2;
-
-  for (var r = 0; r < REDOVI; r++) {
-    for (var s = 0; s < STUPCI; s++) {
-      var x = lijevo + s * (SIRINA_CIGLE + RAZMAK_X);
-      var y = CIGLE_OD_VRHA + r * (VISINA_CIGLE + RAZMAK_Y);
-      cigle.push(new component(SIRINA_CIGLE, VISINA_CIGLE, boje[r], x, y));
-    }
-  }
 }
 
 var myGameArea = {
@@ -64,6 +43,13 @@ var myGameArea = {
     this.canvas = document.getElementById("myCanvas");
     this.context = this.canvas.getContext("2d");
     this.interval = setInterval(updateGameArea, 10);
+
+    window.addEventListener("keydown", function (e) {
+      // razmaknica (32) pokrece igru
+      if (e.keyCode == 32 && !igraPokrenuta) {
+        novaIgra();
+      }
+    });
   },
   clear: function () {
     this.context.clearRect(0, 0, this.canvas.width, this.canvas.height);
@@ -92,8 +78,60 @@ function component(width, height, color, x, y) {
   };
 }
 
+function novaIgra() {
+  var canvas = myGameArea.canvas;
+  // palica na sredini, malo iznad dna
+  palica = new component(SIRINA_PALICE, VISINA_PALICE, "rgb(220, 220, 220)",
+    (canvas.width - SIRINA_PALICE) / 2, canvas.height - 40);
+  // loptica stoji na sredini palice
+  loptica = new component(VELICINA_LOPTICE, VELICINA_LOPTICE, "rgb(220, 220, 220)",
+    (canvas.width - VELICINA_LOPTICE) / 2, palica.y - VELICINA_LOPTICE);
+
+  napraviCigle();
+  igraPokrenuta = true;
+}
+
+function napraviCigle() {
+  cigle = [];
+  // da sve cigle budu na sredini canvasa
+  var ukupnaSirina = STUPCI * SIRINA_CIGLE + (STUPCI - 1) * RAZMAK_X;
+  var lijevo = (myGameArea.canvas.width - ukupnaSirina) / 2;
+
+  for (var r = 0; r < REDOVI; r++) {
+    for (var s = 0; s < STUPCI; s++) {
+      var x = lijevo + s * (SIRINA_CIGLE + RAZMAK_X);
+      var y = CIGLE_OD_VRHA + r * (VISINA_CIGLE + RAZMAK_Y);
+      cigle.push(new component(SIRINA_CIGLE, VISINA_CIGLE, boje[r], x, y));
+    }
+  }
+}
+
+function pocetniEkran() {
+  var ctx = myGameArea.context;
+  var sredinaX = myGameArea.canvas.width / 2;
+  var sredinaY = myGameArea.canvas.height / 2;
+
+  ctx.fillStyle = "white";
+  ctx.textAlign = "center";
+
+  // naslov zavrsava na sredini, a drugi red pocinje 10px ispod
+  ctx.font = "bold 36px " + FONT;
+  ctx.textBaseline = "bottom";
+  ctx.fillText("BREAKOUT", sredinaX, sredinaY);
+
+  ctx.font = "italic bold 18px " + FONT;
+  ctx.textBaseline = "top";
+  ctx.fillText("Press SPACE to begin", sredinaX, sredinaY + 10);
+}
+
 function updateGameArea() {
   myGameArea.clear();
+
+  if (!igraPokrenuta) {
+    pocetniEkran();
+    return;
+  }
+
   for (var i = 0; i < cigle.length; i++) {
     cigle[i].update();
   }
