@@ -6,6 +6,9 @@ var BRZINA_PALICE = 6;
 // loptica je kvadrat
 var VELICINA_LOPTICE = 14;
 var POCETNA_BRZINA = 3;
+var MAX_BRZINA = 5;
+// kod udarca u kut cigle brzina se poveca za 10%
+var UBRZANJE = 1.1;
 
 // cigle
 var REDOVI = 5;
@@ -235,10 +238,38 @@ function pomakniLopticu() {
   }
 }
 
+function ubrzajLopticu() {
+  // ne smije preci najvecu brzinu
+  if (brzina * UBRZANJE <= MAX_BRZINA) {
+    brzina = brzina * UBRZANJE;
+    loptica.speed_x = loptica.speed_x * UBRZANJE;
+    loptica.speed_y = loptica.speed_y * UBRZANJE;
+  }
+}
+
 function sudarSCiglama() {
   for (var i = 0; i < cigle.length; i++) {
-    if (loptica.crashWith(cigle[i])) {
-      loptica.speed_y = -loptica.speed_y;
+    var cigla = cigle[i];
+    if (loptica.crashWith(cigla)) {
+      // gledamo gdje je sredina loptice u odnosu na ciglu
+      var sredinaX = loptica.x + loptica.width / 2;
+      var sredinaY = loptica.y + loptica.height / 2;
+      var iznadIliIspod = sredinaX >= cigla.x && sredinaX <= cigla.x + cigla.width;
+      var saStrane = sredinaY >= cigla.y && sredinaY <= cigla.y + cigla.height;
+
+      if (iznadIliIspod) {
+        // udarila je gore ili dolje
+        loptica.speed_y = -loptica.speed_y;
+      } else if (saStrane) {
+        // udarila je lijevo ili desno
+        loptica.speed_x = -loptica.speed_x;
+      } else {
+        // udarila je u kut - vraca se nazad i ubrza
+        loptica.speed_x = -loptica.speed_x;
+        loptica.speed_y = -loptica.speed_y;
+        ubrzajLopticu();
+      }
+
       // cigla se mice iz polja i vise se ne crta
       cigle.splice(i, 1);
       bodovi++;
