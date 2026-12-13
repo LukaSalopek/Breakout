@@ -1,6 +1,7 @@
 // palica
 var SIRINA_PALICE = 110;
 var VISINA_PALICE = 16;
+var BRZINA_PALICE = 6;
 
 // loptica je kvadrat
 var VELICINA_LOPTICE = 14;
@@ -43,12 +44,17 @@ var myGameArea = {
     this.canvas = document.getElementById("myCanvas");
     this.context = this.canvas.getContext("2d");
     this.interval = setInterval(updateGameArea, 10);
+    this.keys = [];
 
     window.addEventListener("keydown", function (e) {
+      myGameArea.keys[e.keyCode] = true;
       // razmaknica (32) pokrece igru
       if (e.keyCode == 32 && !igraPokrenuta) {
         novaIgra();
       }
+    });
+    window.addEventListener("keyup", function (e) {
+      myGameArea.keys[e.keyCode] = false;
     });
   },
   clear: function () {
@@ -130,6 +136,14 @@ function updateGameArea() {
   if (!igraPokrenuta) {
     pocetniEkran();
     return;
+  }
+
+  // strelice lijevo (37) i desno (39)
+  if (myGameArea.keys[37]) {
+    palica.x -= BRZINA_PALICE;
+  }
+  if (myGameArea.keys[39]) {
+    palica.x += BRZINA_PALICE;
   }
 
   for (var i = 0; i < cigle.length; i++) {
