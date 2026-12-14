@@ -179,14 +179,15 @@ function pocetniEkran() {
   ctx.fillStyle = "white";
   ctx.textAlign = "center";
 
-  // naslov zavrsava na sredini, a drugi red pocinje 10px ispod
+  // naslov je tocno na sredini canvasa
   ctx.font = "bold 36px " + FONT;
-  ctx.textBaseline = "bottom";
+  ctx.textBaseline = "middle";
   ctx.fillText("BREAKOUT", sredinaX, sredinaY);
 
+  // drugi red pocinje 10px ispod naslova (pola naslova je 18px)
   ctx.font = "italic bold 18px " + FONT;
   ctx.textBaseline = "top";
-  ctx.fillText("Press SPACE to begin", sredinaX, sredinaY + 10);
+  ctx.fillText("Press SPACE to begin", sredinaX, sredinaY + 18 + 10);
 }
 
 function pomakniPalicu() {
