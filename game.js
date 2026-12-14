@@ -212,14 +212,17 @@ function pocetniEkran() {
   ctx.textAlign = "center";
 
   // naslov je tocno na sredini canvasa
+  // measureText daje stvarnu visinu slova, pa se y racuna od donjeg ruba slova
   ctx.font = "bold 36px " + FONT;
-  ctx.textBaseline = "middle";
-  ctx.fillText("BREAKOUT", sredinaX, sredinaY);
+  ctx.textBaseline = "alphabetic";
+  var visinaNaslova = ctx.measureText("BREAKOUT").actualBoundingBoxAscent;
+  var dnoNaslova = sredinaY + visinaNaslova / 2;
+  ctx.fillText("BREAKOUT", sredinaX, dnoNaslova);
 
-  // drugi red pocinje 10px ispod naslova (pola naslova je 18px)
+  // drugi red pocinje 10px ispod donjeg ruba naslova
   ctx.font = "italic bold 18px " + FONT;
-  ctx.textBaseline = "top";
-  ctx.fillText("Press SPACE to begin", sredinaX, sredinaY + 18 + 10);
+  var visinaUpute = ctx.measureText("Press SPACE to begin").actualBoundingBoxAscent;
+  ctx.fillText("Press SPACE to begin", sredinaX, dnoNaslova + 10 + visinaUpute);
 }
 
 // pomice palicu ovisno o pritisnutim strelicama
@@ -359,8 +362,10 @@ function ispisiPoruku(tekst) {
   ctx.font = "bold 40px " + FONT;
   ctx.fillStyle = "yellow";
   ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillText(tekst, myGameArea.canvas.width / 2, myGameArea.canvas.height / 2);
+  // isto kao naslov - sredina slova je na sredini canvasa
+  ctx.textBaseline = "alphabetic";
+  var visina = ctx.measureText(tekst).actualBoundingBoxAscent;
+  ctx.fillText(tekst, myGameArea.canvas.width / 2, myGameArea.canvas.height / 2 + visina / 2);
 }
 
 // jedan korak animacije, poziva ga setInterval svakih 10 ms
