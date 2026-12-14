@@ -3,10 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <title>Breakout</title>
+  <!-- stilovi stranice (crna pozadina canvasa i bijeli rub) -->
   <link rel="stylesheet" href="style.css">
+  <!-- kod igre -->
   <script src="game.js"></script>
 </head>
+<!-- kad se stranica ucita poziva se startGame() iz game.js -->
 <body onload="startGame()">
+  <!-- canvas u kojem se crta igra, velicina je fiksna -->
   <canvas id="myCanvas" width="960" height="560"></canvas>
 </body>
 </html>

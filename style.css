@@ -1,9 +1,11 @@
+/* tamna pozadina stranice da se vidi bijeli rub canvasa */
 body {
   background-color: #333;
   text-align: center;
   margin-top: 20px;
 }
 
+/* canvas je crn i ima bijeli rub od 5px */
 canvas {
   background-color: black;
   border: 5px solid white;
