@@ -155,7 +155,9 @@ function napraviCigle() {
     var s = i % STUPCI;
     var x = lijevo + s * (SIRINA_CIGLE + RAZMAK_X);
     var y = CIGLE_OD_VRHA + r * (VISINA_CIGLE + RAZMAK_Y);
-    cigle.push(new component(SIRINA_CIGLE, VISINA_CIGLE, BOJE[r], x, y));
+    if (s != 2 && r != 3 ){
+      cigle.push(new component(SIRINA_CIGLE, VISINA_CIGLE, BOJE[r], x, y));
+    }
   }
 }
 
